@@ -1,7 +1,6 @@
 package slidingwindow;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Collections;
 
 //Optimal solution cleaner version
 class Main {
@@ -33,7 +32,7 @@ class Main {
         return longest;
     }
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         System.out.println(longestRepeatingCharacterReplace("AABAB", 1));
     }
 }
