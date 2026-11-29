@@ -7,80 +7,103 @@ import java.util.stream.Collectors;
 //Optimized sliding window solution using HashMap and Java Streams but still not the most efficient solution/O(n)
 public class PermutationInString {
 
-    static boolean permutationInStr(String s1, String s2) {
+    public boolean permutationInStr(String s1, String s2) {
 
-            if(s1.length() > s2.length()){
-                return false;
-            }
+        int m = s1.length();
+        int n = s2.length();
 
-            Map<Character, Integer> s1count = s1.chars().mapToObj(c -> (char) c).collect(Collectors.toMap(ch -> ch, ch -> 1, Integer::sum));
-
-            Map<Character, Integer> s2count = new HashMap<>();
-
-            int matches = 0;
-
-            for(int i = 0; i<s1.length(); i++){
-                char currentChar = s2.charAt(i);
-                s2count.put(currentChar, s2count.getOrDefault(currentChar, 0) + 1);
-
-                if(s1count.containsKey(currentChar) && s2count.get(currentChar).equals(s1count.get(currentChar))){
-                    matches++;
-                }
-
-            }
-                if (matches == s1count.size()) {
-                    return true;
-                }
-
-            int left = 0;
-
-            for(int right = s1.length(); right<s2.length(); right++){
-                char outgoingChar = s2.charAt(left);
-                int outgoingCharFrequency = s2count.get(outgoingChar);
-
-                if(s1count.containsKey(outgoingChar) && outgoingCharFrequency == s1count.get(outgoingChar)){
-                    matches--;
-                }
-                if(outgoingCharFrequency == 1 && !s1count.containsKey(outgoingChar)){
-                    s2count.remove(outgoingChar);
-                }
-                else if(s1count.containsKey(outgoingChar) && outgoingCharFrequency > 1){
-                    s2count.put(outgoingChar, outgoingCharFrequency - 1);
-                    if(s2count.get(outgoingChar).equals(s1count.get(outgoingChar))){
-                        matches++;
-                    }
-                    else {
-                        matches--;
-                    }
-                }
-
-                char incomingChar = s2.charAt(right);
-
-                s2count.put(incomingChar, s2count.getOrDefault(incomingChar, 0) + 1);
-                int incomingCharFrequency = s2count.get(incomingChar);
-
-                if (s1count.containsKey(incomingChar) && incomingCharFrequency == s1count.get(incomingChar)){
-                    matches++;
-                }
-                else {
-                    matches--;
-                }
-
-                left++;
-
-
-                if(matches == s1count.size()){
-                    return true;
-                }
-
-            }
+        if (m > n) {
             return false;
         }
 
-    public static void main(String args[]) {
-        System.out.println(permutationInStr("ab", "ba"));
+        Map<Character, Integer> target = new HashMap<>();
+        Map<Character, Integer> window = new HashMap<>();
+
+        // Build target frequencies and the first window.
+        for (int i = 0; i < m; i++) {
+            char targetChar = s1.charAt(i);
+            char windowChar = s2.charAt(i);
+
+            target.put(targetChar, target.getOrDefault(targetChar, 0) + 1);
+            window.put(windowChar, window.getOrDefault(windowChar, 0) + 1);
+        }
+
+        // Count matching required character types.
+        int matches = 0;
+        for (Map.Entry<Character, Integer> entry : target.entrySet()) {
+            char c = entry.getKey();
+            if (entry.getValue().equals(window.get(c))) {
+                matches++;
+            }
+        }
+
+        if (matches == target.size()) {
+            return true;
+        }
+
+        // Slide the fixed-size window.
+        for (int right = m; right < n; right++) {
+            char incoming = s2.charAt(right);
+            char outgoing = s2.charAt(right - m);
+
+            // Clean & readable: Catch the returned integer directly
+            matches = updateWindow(incoming, 1, target, window, matches);
+            matches = updateWindow(outgoing, -1, target, window, matches);
+
+            if (matches == target.size()) {
+                return true;
+            }
+        }
+
+        return false;
     }
-}
+
+    // Changed return type from void to int
+    static int updateWindow(
+            char c,
+            int delta,
+            Map<Character, Integer> target,
+            Map<Character, Integer> window,
+            int matches) {
+
+//         Only required character types affect matches. This condition avoids giving false output. Example: aa and aba
+        if (target.containsKey(c)) {
+            int oldFrequency = window.getOrDefault(c, 0);
+            int targetFrequency = target.get(c);
+
+            if (oldFrequency == targetFrequency) {
+                matches--; // Modify primitive variable directly
+            }
+        }
+
+        // Update the window frequency.
+        int newFrequency = window.getOrDefault(c, 0) + delta;
+
+        if (newFrequency == 0) {
+            window.remove(c);
+        } else {
+            window.put(c, newFrequency);
+        }
+
+        if (target.containsKey(c)) {
+            int updatedFrequency = window.getOrDefault(c, 0);
+            int targetFrequency = target.get(c);
+
+            if (updatedFrequency == targetFrequency) {
+                matches++; // Modify primitive variable directly
+            }
+        }
+
+        return matches;
+
+        }
+
+    public static void main(String args[]) {
+        PermutationInString solution = new PermutationInString();
+        System.out.println(solution.permutationInStr("aa", "aba"));
+    }
+    }
+
 
 
 
