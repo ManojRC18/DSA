@@ -167,7 +167,7 @@ public class PermutationInString {
 
 
 
-
+// Brute force
 //public class PermutationInString {
 //
 //    static boolean permutationInStr(String s1, String s2) {
